@@ -1,0 +1,103 @@
+<div class="grade-list">
+  <div class="list-header">
+    <h2 class="page-title">Calificaciones</h2>
+    <button mat-raised-button color="primary" (click)="openForm()">
+      <mat-icon>add</mat-icon> Nueva Calificación
+    </button>
+  </div>
+
+  <mat-card>
+    <mat-card-content>
+      <div class="controls">
+        <mat-form-field appearance="outline" class="student-select">
+          <mat-label>Seleccionar alumno</mat-label>
+          <mat-select [(ngModel)]="selectedStudentId" (ngModelChange)="onStudentChange()">
+            <mat-option *ngFor="let s of students" [value]="s.id">
+              {{ s.firstName }} {{ s.lastName }} — {{ s.studentCode }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <div class="average-badge" *ngIf="average !== null">
+          <mat-icon>bar_chart</mat-icon>
+          <span>Promedio general: <strong>{{ average | number:'1.1-2' }}</strong></span>
+        </div>
+
+        <button mat-stroked-button color="accent"
+                *ngIf="grades.length > 0"
+                (click)="downloadPdf()"
+                matTooltip="Descargar PDF">
+          <mat-icon>picture_as_pdf</mat-icon> Descargar PDF
+        </button>
+      </div>
+
+      <table mat-table [dataSource]="grades" *ngIf="grades.length > 0">
+
+        <ng-container matColumnDef="subjectName">
+          <th mat-header-cell *matHeaderCellDef>Materia</th>
+          <td mat-cell *matCellDef="let g">{{ g.subjectName }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="period">
+          <th mat-header-cell *matHeaderCellDef>Periodo</th>
+          <td mat-cell *matCellDef="let g">{{ g.period }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="firstPartial">
+          <th mat-header-cell *matHeaderCellDef>1er Parcial</th>
+          <td mat-cell *matCellDef="let g">{{ g.firstPartial ?? '—' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="secondPartial">
+          <th mat-header-cell *matHeaderCellDef>2do Parcial</th>
+          <td mat-cell *matCellDef="let g">{{ g.secondPartial ?? '—' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="thirdPartial">
+          <th mat-header-cell *matHeaderCellDef>3er Parcial</th>
+          <td mat-cell *matCellDef="let g">{{ g.thirdPartial ?? '—' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="finalGrade">
+          <th mat-header-cell *matHeaderCellDef>Final</th>
+          <td mat-cell *matCellDef="let g">
+            <strong [ngClass]="g.finalGrade && g.finalGrade >= 6 ? 'passed' : 'failed'">
+              {{ g.finalGrade ? (g.finalGrade | number:'1.1-2') : '—' }}
+            </strong>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Estado</th>
+          <td mat-cell *matCellDef="let g">
+            <span class="status-badge" [ngClass]="'status-' + g.status?.toLowerCase()">
+              {{ getStatusLabel(g.status) }}
+            </span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Acciones</th>
+          <td mat-cell *matCellDef="let g">
+            <button mat-icon-button color="primary" (click)="openForm(g)" title="Editar">
+              <mat-icon>edit</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+      </table>
+
+      <div class="empty-state" *ngIf="!selectedStudentId">
+        <mat-icon>person_search</mat-icon>
+        <p>Selecciona un alumno para ver sus calificaciones</p>
+      </div>
+
+      <div class="empty-state" *ngIf="selectedStudentId && grades.length === 0">
+        <mat-icon>grade</mat-icon>
+        <p>No hay calificaciones registradas</p>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

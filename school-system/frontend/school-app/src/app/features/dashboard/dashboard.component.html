@@ -1,0 +1,17 @@
+<div class="dashboard">
+  <h2 class="page-title">Dashboard</h2>
+
+  <div class="cards-grid">
+    <mat-card class="stat-card" *ngFor="let card of cards" [routerLink]="card.route">
+      <mat-card-content>
+        <div class="stat-icon" [style.background]="card.color">
+          <mat-icon>{{ card.icon }}</mat-icon>
+        </div>
+        <div class="stat-info">
+          <span class="stat-value">{{ card.value() }}</span>
+          <span class="stat-label">{{ card.label }}</span>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>

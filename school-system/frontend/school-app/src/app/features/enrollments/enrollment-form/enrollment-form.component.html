@@ -1,0 +1,50 @@
+<h2 mat-dialog-title>Nueva Inscripción</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="form" class="enrollment-form">
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Alumno</mat-label>
+      <mat-select formControlName="studentId">
+        <mat-option *ngFor="let s of students" [value]="s.id">
+          {{ s.firstName }} {{ s.lastName }} — {{ s.studentCode }}
+        </mat-option>
+      </mat-select>
+      <mat-error *ngIf="form.get('studentId')?.hasError('required')">Requerido</mat-error>
+    </mat-form-field>
+
+    <div class="form-row">
+      <mat-form-field appearance="outline">
+        <mat-label>Clave de materia</mat-label>
+        <input matInput formControlName="subjectCode" placeholder="Ej: MAT101">
+        <mat-error *ngIf="form.get('subjectCode')?.hasError('required')">Requerido</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Periodo</mat-label>
+        <input matInput formControlName="period" placeholder="Ej: 2024-1">
+        <mat-error *ngIf="form.get('period')?.hasError('required')">Requerido</mat-error>
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Nombre de la materia</mat-label>
+      <input matInput formControlName="subjectName" placeholder="Ej: Matemáticas I">
+      <mat-error *ngIf="form.get('subjectName')?.hasError('required')">Requerido</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Docente</mat-label>
+      <input matInput formControlName="teacherName" placeholder="Nombre del docente">
+      <mat-error *ngIf="form.get('teacherName')?.hasError('required')">Requerido</mat-error>
+    </mat-form-field>
+
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="cancel()">Cancelar</button>
+  <button mat-raised-button color="primary" (click)="onSubmit()" [disabled]="loading">
+    Inscribir
+  </button>
+</mat-dialog-actions>

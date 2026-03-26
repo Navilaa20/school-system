@@ -1,0 +1,133 @@
+version: '3.8'
+
+services:
+
+  # ─── Bases de datos ───────────────────────────────────────────
+  postgres-students:
+    image: postgres:15
+    container_name: postgres-students
+    environment:
+      POSTGRES_DB: students_db
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin123
+    volumes:
+      - pgdata-students:/var/lib/postgresql/data
+    networks:
+      - school-net
+
+  postgres-enrollment:
+    image: postgres:15
+    container_name: postgres-enrollment
+    environment:
+      POSTGRES_DB: enrollment_db
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin123
+    volumes:
+      - pgdata-enrollment:/var/lib/postgresql/data
+    networks:
+      - school-net
+
+  postgres-grades:
+    image: postgres:15
+    container_name: postgres-grades
+    environment:
+      POSTGRES_DB: grades_db
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin123
+    volumes:
+      - pgdata-grades:/var/lib/postgresql/data
+    networks:
+      - school-net
+
+  postgres-auth:
+    image: postgres:15
+    container_name: postgres-auth
+    environment:
+      POSTGRES_DB: auth_db
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin123
+    volumes:
+      - pgdata-auth:/var/lib/postgresql/data
+    networks:
+      - school-net
+
+  # ─── Eureka Server ────────────────────────────────────────────
+  eureka-server:
+    build: ./backend/eureka-server
+    container_name: eureka-server
+    ports:
+      - "8761:8761"
+    networks:
+      - school-net
+
+  # ─── Auth Service ─────────────────────────────────────────────
+  auth-service:
+    build: ./backend/auth-service
+    container_name: auth-service
+    ports:
+      - "8084:8084"
+    depends_on:
+      - postgres-auth
+      - eureka-server
+    networks:
+      - school-net
+
+  # ─── Student Service ──────────────────────────────────────────
+  student-service:
+    build: ./backend/student-service
+    container_name: student-service
+    ports:
+      - "8081:8081"
+    depends_on:
+      - postgres-students
+      - eureka-server
+    networks:
+      - school-net
+
+  # ─── Enrollment Service ───────────────────────────────────────
+  enrollment-service:
+    build: ./backend/enrollment-service
+    container_name: enrollment-service
+    ports:
+      - "8082:8082"
+    depends_on:
+      - postgres-enrollment
+      - eureka-server
+    networks:
+      - school-net
+
+  # ─── Grade Service ────────────────────────────────────────────
+  grade-service:
+    build: ./backend/grade-service
+    container_name: grade-service
+    ports:
+      - "8083:8083"
+    depends_on:
+      - postgres-grades
+      - eureka-server
+    networks:
+      - school-net
+
+  # ─── Frontend Angular ─────────────────────────────────────────
+  frontend:
+    build: ./frontend/school-app
+    container_name: school-frontend
+    ports:
+      - "4200:80"
+    depends_on:
+      - auth-service
+      - student-service
+      - enrollment-service
+      - grade-service
+    networks:
+      - school-net
+
+volumes:
+  pgdata-students:
+  pgdata-enrollment:
+  pgdata-grades:
+  pgdata-auth:
+
+networks:
+  school-net:
+    driver: bridge

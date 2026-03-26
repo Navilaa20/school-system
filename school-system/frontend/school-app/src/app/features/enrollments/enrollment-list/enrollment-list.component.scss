@@ -1,0 +1,42 @@
+.enrollment-list {
+  .list-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  .page-title {
+    font-size: 24px;
+    font-weight: 500;
+    color: #333;
+  }
+}
+
+.student-select {
+  width: 100%;
+  max-width: 400px;
+  margin-bottom: 16px;
+}
+
+table { width: 100%; }
+
+.status-badge {
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+
+  &.status-active    { background: #e8f5e9; color: #2e7d32; }
+  &.status-dropped   { background: #ffebee; color: #c62828; }
+  &.status-completed { background: #e3f2fd; color: #1565c0; }
+}
+
+.empty-state {
+  text-align: center;
+  padding: 48px;
+  color: #aaa;
+
+  mat-icon { font-size: 48px; width: 48px; height: 48px; display: block; margin: 0 auto 12px; }
+  p { font-size: 16px; }
+}
